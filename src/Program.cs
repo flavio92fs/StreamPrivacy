@@ -35,6 +35,7 @@ namespace StreamPrivacy
             if (args.Length > 0 && args[0] == "--tray-restore-test") return TrayRestoreTests.Run(args.Length > 1 ? args[1] : "tray-restore-test.txt");
             if (args.Length > 0 && args[0] == "--release-readiness-test") return ReleaseReadinessTests.Run(args.Length > 1 ? args[1] : "release-readiness-test.txt");
             if (args.Length > 0 && args[0] == "--forced-exit-test") return ForcedExitTests.Run(args.Length > 1 ? args[1] : "forced-exit-test.txt");
+            if (args.Length > 0 && args[0] == "--manual-add-test") return ManualAddTests.Run(args.Length > 1 ? args[1] : "manual-add-test.txt");
             if (args.Length > 0 && args[0] == "--forced-exit-worker") return ForcedExitTests.RunWorker(args);
             if (args.Length > 1 && args[0] == "--render")
             {

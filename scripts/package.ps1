@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$NsisPath,
-    [string]$Version = '0.2.6',
+    [string]$Version = '0.2.7',
     [string]$AppDirectory,
     [switch]$SkipBuild,
     [switch]$BuildTestInstaller

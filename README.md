@@ -8,7 +8,7 @@
 
 **English** · [Italiano](README.it.md) · [Downloads](https://github.com/flavio92fs/StreamPrivacy/releases) · [Privacy](PRIVACY.md)
 
-Stream Privacy is a small Windows utility that requests capture exclusion for the apps you choose. Your windows remain usable on your monitor while compatible recording and screen-sharing methods omit them. Select several apps with checkboxes, remember your choices, and leave the utility running beside the clock.
+Stream Privacy is a small Windows utility that requests capture exclusion for the apps you choose. Your windows remain usable on your monitor while compatible recording and screen-sharing methods omit them. Add apps from their executable files or select open apps with checkboxes, remember your choices, and leave the utility running beside the clock.
 
 **Compatibility depends on the target app, Windows and the capture method. An app appearing in the list means it was detected, not that exclusion is supported or has been verified. Stream Privacy cannot promise to hide every app.**
 
@@ -16,16 +16,16 @@ Stream Privacy is a small Windows utility that requests capture exclusion for th
 
 ![Stream Privacy interface in English with the default dark theme](docs/interface-dark-en.png)
 
-*Interface screenshot from v0.2.5, using a demonstration app; appearing here does not certify capture compatibility.*
+*Interface screenshot from v0.2.7, using a demonstration app; appearing here does not certify capture compatibility.*
 
 ## Download
 
-Get the v0.2.6 packages from [GitHub Releases](https://github.com/flavio92fs/StreamPrivacy/releases):
+Get the v0.2.7 packages from [GitHub Releases](https://github.com/flavio92fs/StreamPrivacy/releases):
 
 | Package | Best for | Settings |
 | --- | --- | --- |
-| [Portable ZIP](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.6/StreamPrivacy-0.2.6-win-x64-portable.zip) | Extract and run without installation | `Data/settings.xml` beside the executable |
-| [Per-user installer](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.6/StreamPrivacy-0.2.6-win-x64-setup.exe) | Installation and shortcuts | `%LOCALAPPDATA%\StreamPrivacy\settings.xml` |
+| [Portable ZIP](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.7/StreamPrivacy-0.2.7-win-x64-portable.zip) | Extract and run without installation | `Data/settings.xml` beside the executable |
+| [Per-user installer](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.7/StreamPrivacy-0.2.7-win-x64-setup.exe) | Installation and shortcuts | `%LOCALAPPDATA%\StreamPrivacy\settings.xml` |
 
 Both packages work offline. The installer does not require administrator privileges and does not download runtimes or check for updates. Windows x64 and .NET Framework 4.8 are required; complete exclusion requires Windows 10 version 2004 or later. The application interface is available in **English and Italian**.
 
@@ -35,11 +35,17 @@ The current binaries are **unsigned**. The release includes a **SHA256SUMS** che
 
 ## Choose what stays private
 
+Click **Add app…** and choose one or more `.exe` files. The apps can be closed: their rules appear immediately under **Remembered apps**, and automatic protection is enabled. Selecting a file does not launch it. Stream Privacy requests exclusion when it detects the app's windows; you do not need to click **Apply selection** after adding files.
+
+You can also select apps that are already running:
+
 1. Open the apps you want to exclude, then start Stream Privacy.
 2. Check their rows in **Open apps**. One row represents one executable, including its detected windows.
 3. Click **Apply selection**. Checked apps are remembered; unchecking an open app and applying removes its rule and restores this session's changes.
 4. Leave **Automatic protection** enabled to apply saved rules when apps reopen or create new windows.
 5. Optionally enable **Start with Windows**. It starts in the notification area at your next Windows sign-in.
+
+Choose the executable that owns the app's windows. A launcher or shortcut may start a different executable; use the **Open apps** list for that process. If a Store app's executable cannot be selected, open the app and use its detected row instead. Adding an executable does not bypass the x64 or capture-compatibility limits.
 
 New profiles show **all detected apps** by default. **Chat apps only** is an optional convenience filter covering WhatsApp, Telegram, Discord, Signal and other recognized chat apps. Uncheck it to see unknown or other apps. Existing profiles retain their previous filter preference. Recognition is not a tested-app list or a compatibility guarantee.
 
@@ -95,9 +101,10 @@ The output is in `src\bin`. Development checks use harmless demo windows and wri
 .\src\bin\StreamPrivacy.exe --capture-demo-test demo.txt
 .\src\bin\StreamPrivacy.exe --tray-restore-test tray.txt
 .\src\bin\StreamPrivacy.exe --forced-exit-test forced-exit.txt
+.\src\bin\StreamPrivacy.exe --manual-add-test manual-add.txt
 ```
 
-These checks cover native exclusion/restoration, saved rules, multiple selections, stable refresh, tray recovery and recovery after forced termination. Rendering an interface or passing a demo test does not prove that Discord or OBS will omit every app. Test the actual shared video. Code and the original icon are released under the [MIT license](LICENSE).
+These checks cover native exclusion/restoration, saved rules, multiple selections, manual app addition, stable refresh, tray recovery and recovery after forced termination. Rendering an interface or passing a demo test does not prove that Discord or OBS will omit every app. Test the actual shared video. Code and the original icon are released under the [MIT license](LICENSE).
 
 To build the portable ZIP and offline installer, obtain the portable compiler from the [official NSIS distribution](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) and run:
 

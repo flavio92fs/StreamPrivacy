@@ -49,6 +49,7 @@ namespace StreamPrivacy
         private readonly ProtectionSession session;
         private readonly ListView windows = new BufferedListView();
         private readonly ListView savedApps = new BufferedListView();
+        private readonly TabControl tabs = new ThemedTabControl { Dock = DockStyle.Fill };
         private readonly Label status = new Label();
         private readonly Label summary = new Label();
         private readonly CheckBox chatOnly = new CheckBox();
@@ -60,6 +61,7 @@ namespace StreamPrivacy
         private readonly Button protect = new ThemedButton();
         private readonly Button remove = new ThemedButton();
         private readonly Button pause = new ThemedButton();
+        private readonly Button addApp = new ThemedButton();
         private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         private readonly NotifyIcon tray = new NotifyIcon();
         private readonly ToolStripMenuItem trayAutomatic = new ToolStripMenuItem("Protezione automatica");
@@ -101,7 +103,7 @@ namespace StreamPrivacy
             }
             if (languageOverride != null) settings.Language = UiLanguage.Normalize(languageOverride);
             ui = new UiLanguage(settings.Language);
-            Text = "Stream Privacy 0.2.6"; Font = new Font("Segoe UI", 10); DoubleBuffered = true;
+            Text = "Stream Privacy 0.2.7"; Font = new Font("Segoe UI", 10); DoubleBuffered = true;
             BackColor = Color.FromArgb(246, 248, 251); ForeColor = Color.FromArgb(28, 39, 55);
             ClientSize = new Size(1000, 720); MinimumSize = new Size(970, 740);
             StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.Dpi;
@@ -110,12 +112,12 @@ namespace StreamPrivacy
 
             TableLayoutPanel layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8, Padding = new Padding(24) };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            foreach (int height in new int[] { 46, 50, 44, 42 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            foreach (int height in new int[] { 46, 50, 44, 50 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             foreach (int height in new int[] { 58, 78, 82 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             Controls.Add(layout);
             layout.Controls.Add(new Label { Text = "Le tue chat, fuori dallo stream", Font = new Font("Segoe UI", 21, FontStyle.Bold), Dock = DockStyle.Fill }, 0, 0);
-            layout.Controls.Add(new Label { Text = "Spunta tutte le app da proteggere e premi Applica selezione. Le scelte vengono ricordate.\nIl tasto X lascia Stream Privacy attivo nell'area vicino all'orologio.", Dock = DockStyle.Fill }, 0, 1);
+            layout.Controls.Add(new Label { Text = "Usa Aggiungi app per scegliere i file .exe, oppure spunta le app aperte e premi Applica selezione.\nLe scelte vengono ricordate. Il tasto X lascia Stream Privacy attivo vicino all'orologio.", Dock = DockStyle.Fill }, 0, 1);
 
             FlowLayoutPanel options = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
             startup.Text = "Avvia con Windows"; startup.AutoSize = true; startup.Margin = new Padding(0, 9, 30, 0);
@@ -139,12 +141,14 @@ namespace StreamPrivacy
             chatOnly.Text = "Solo app di chat"; chatOnly.AutoSize = true; chatOnly.Checked = settings.ChatOnly; chatOnly.Margin = new Padding(0, 8, 22, 0);
             filterHint.SetToolTip(chatOnly, "Include Signal, WhatsApp, Telegram, Discord, Teams, Slack e altre chat note. Disattiva il filtro per mostrare tutte le app rilevate.");
             chatOnly.CheckedChanged += delegate { if (!syncing) { settings.ChatOnly = chatOnly.Checked; SaveSettings(); RefreshWindows(); } };
+            SetupButton(addApp, "Aggiungi app…", false); addApp.Name = "addAppButton";
+            addApp.Click += delegate { ChooseApplications(); };
             Button refresh = MakeButton("Aggiorna", false); refresh.Click += delegate { RefreshWindows(); };
             Button demo = MakeButton("Finestra di prova", false); demo.Name = "captureTestButton"; demo.Click += delegate {
                 using (Process test = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--capture-test" + (settings.DarkMode ? "" : " --light") + " --language " + settings.Language) { UseShellExecute = false })) { }
                 SetStatus("La prova richiede automaticamente l'esclusione. Leggi lo stato nella sua finestra: sul tuo monitor resta visibile, controlla il video trasmesso.", false);
             };
-            filters.Controls.Add(chatOnly); filters.Controls.Add(refresh); filters.Controls.Add(demo);
+            filters.Controls.Add(chatOnly); filters.Controls.Add(addApp); filters.Controls.Add(refresh); filters.Controls.Add(demo);
             languageSelector.Name = "languageSelector"; languageSelector.Width = 110;
             languageSelector.Margin = new Padding(18, 4, 0, 0); languageSelector.SelectedItem = settings.Language == "it" ? "Italiano" : "English";
             languageSelector.SelectedIndexChanged += delegate {
@@ -154,7 +158,6 @@ namespace StreamPrivacy
             };
             filters.Controls.Add(languageSelector); layout.Controls.Add(filters, 0, 3);
 
-            TabControl tabs = new ThemedTabControl { Dock = DockStyle.Fill };
             TabPage live = new TabPage("App aperte"); TabPage remembered = new TabPage("App memorizzate");
             SetupList(windows); windows.CheckBoxes = true; windows.Columns.Add("App", 230); windows.Columns.Add("Finestre", 110); windows.Columns.Add("Stato Windows", 300); windows.Columns.Add("Regola salvata", 140);
             SetupList(savedApps); savedApps.Columns.Add("App", 180); savedApps.Columns.Add("Riattivazione", 620);
@@ -318,6 +321,7 @@ namespace StreamPrivacy
         private void ApplyLanguage()
         {
             ui.SetLanguage(settings.Language); ui.Apply(this, tray.ContextMenuStrip);
+            addApp.AccessibleName = Tr("Aggiungi app…");
             status.Text = Tr(statusSource);
             filterHint.SetToolTip(chatOnly, Tr("Include Signal, WhatsApp, Telegram, Discord, Teams, Slack e altre chat note. Disattiva il filtro per mostrare tutte le app rilevate."));
             foreach (ListViewItem row in windows.Items)
@@ -359,6 +363,7 @@ namespace StreamPrivacy
             protect.Enabled = available && activeTab == 0 && windows.Items.Count > 0;
             remove.Enabled = available && (activeTab == 0 ? Selected() != null && !String.IsNullOrEmpty(Selected().Path) : savedApps.SelectedItems.Count > 0);
             pause.Enabled = available;
+            addApp.Enabled = available;
         }
         private void FillSavedApps()
         {
@@ -531,7 +536,42 @@ namespace StreamPrivacy
             }
             QueueOrRun(delegate { ApplySelection(snapshot); });
         }
-        private void ApplySelection(Dictionary<string, bool> snapshot)
+        private void ChooseApplications()
+        {
+            if (allowClose || exitRequested) return;
+            using (OpenFileDialog picker = new OpenFileDialog())
+            {
+                picker.Title = Tr("Scegli una o più app da proteggere");
+                picker.Filter = Tr("Applicazioni Windows (*.exe)|*.exe");
+                picker.Multiselect = true; picker.CheckFileExists = true; picker.CheckPathExists = true;
+                picker.ValidateNames = true; picker.RestoreDirectory = true; picker.DefaultExt = "exe";
+                if (picker.ShowDialog(this) == DialogResult.OK) AddApplications(picker.FileNames);
+            }
+        }
+        internal void AddApplications(string[] paths)
+        {
+            if (allowClose || exitRequested || IsDisposed) return;
+            if (paths == null || paths.Length == 0) return;
+            Dictionary<string, bool> snapshot = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                // Validate the complete batch before changing any saved rule.
+                // The independent dictionary also freezes choices during scans.
+                foreach (string path in (string[])paths.Clone())
+                {
+                    string normalized = AppSettings.NormalizeAppPath(path);
+                    if (!File.Exists(normalized)) throw new FileNotFoundException("Il file .exe selezionato non esiste o non è accessibile.");
+                    snapshot[normalized] = true;
+                }
+            }
+            catch (Exception error)
+            {
+                SetStatus("Impossibile aggiungere le app: " + error.Message, true);
+                return;
+            }
+            QueueOrRun(delegate { ApplySelection(snapshot, true); });
+        }
+        private void ApplySelection(Dictionary<string, bool> snapshot, bool manualAddition = false)
         {
             List<string> original = new List<string>(settings.ProtectedApps);
             bool wasAutomatic = settings.AutoProtect;
@@ -550,6 +590,15 @@ namespace StreamPrivacy
             syncing = true; automatic.Checked = true; syncing = false; trayAutomatic.Checked = true;
             foreach (KeyValuePair<string, bool> choice in snapshot) stagedApps[choice.Key] = choice.Value;
             FillSavedApps();
+            if (manualAddition)
+            {
+                tabs.SelectedIndex = 1;
+                foreach (ListViewItem row in savedApps.Items)
+                {
+                    row.Selected = snapshot.ContainsKey((string)row.Tag);
+                    if (row.Selected) { row.EnsureVisible(); row.Focused = true; break; }
+                }
+            }
             List<WindowItem> items = null;
             RunWork(delegate {
                 List<string> errors = new List<string>();
@@ -567,7 +616,9 @@ namespace StreamPrivacy
                 if (errors.Count > 0) throw new InvalidOperationException("Scelte salvate, ma alcune finestre non hanno confermato la modifica. " + errors[0]);
             }, delegate {
                 DisplayWindows(items);
-                SetStatus("Selezione applicata e memorizzata. Le altre finestre delle app scelte verranno rilevate automaticamente.", false);
+                SetStatus(manualAddition
+                    ? "App memorizzate e protezione automatica attiva. All'apertura verrà richiesta l'esclusione delle finestre: verifica il video trasmesso."
+                    : "Selezione applicata e memorizzata. Le altre finestre delle app scelte verranno rilevate automaticamente.", false);
             });
         }
         private void RemoveSelectedApp(bool savedTab)

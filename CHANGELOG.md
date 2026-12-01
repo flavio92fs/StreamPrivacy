@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.7 — 2026-12-01
+
+- Add an explicit **Add app…** button with a native multi-select executable picker, available from either app tab.
+- Remember selected apps even while closed, reveal their saved rules immediately and enable automatic protection without launching them.
+- Retain the running-app checkbox workflow and clarify the optional chat-app filter, launcher paths and Store-app selection.
+- Update English/Italian instructions and screenshots for the new control; keep capture compatibility limits and offline privacy behavior unchanged.
+- Include portable and offline installer packages, with the forced-exit recovery introduced in 0.2.6.
+
 ## 0.2.6 — 2026-11-22
 
 - Add a separate local recovery process that attempts to restore this session's window settings if the main process crashes or is forcibly terminated.

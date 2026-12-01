@@ -8,7 +8,7 @@
 
 [English](README.md) · **Italiano** · [Download](https://github.com/flavio92fs/StreamPrivacy/releases) · [Privacy](PRIVACY.md)
 
-Stream Privacy è una piccola utilità per Windows che richiede l'esclusione dalla cattura delle app scelte. Le finestre restano utilizzabili sul tuo monitor, mentre i metodi di registrazione e condivisione compatibili le omettono. Puoi selezionare più app con le caselle di spunta, ricordare le scelte e lasciare il programma attivo vicino all'orologio.
+Stream Privacy è una piccola utilità per Windows che richiede l'esclusione dalla cattura delle app scelte. Le finestre restano utilizzabili sul tuo monitor, mentre i metodi di registrazione e condivisione compatibili le omettono. Puoi aggiungere le app dal loro eseguibile o selezionare quelle aperte con le caselle di spunta, ricordare le scelte e lasciare il programma attivo vicino all'orologio.
 
 **La compatibilità dipende dall'app, da Windows e dal metodo di cattura. Comparire nell'elenco significa essere stata rilevata: non certifica che l'esclusione sia supportata o verificata. Stream Privacy non può promettere di nascondere tutte le app.**
 
@@ -16,16 +16,16 @@ Stream Privacy è una piccola utilità per Windows che richiede l'esclusione dal
 
 ![Interfaccia di Stream Privacy in italiano con il tema scuro predefinito](docs/interface-dark-it.png)
 
-*Schermata dell'interfaccia v0.2.5 con un'app dimostrativa: comparire qui non certifica la compatibilità con la cattura.*
+*Schermata dell'interfaccia v0.2.7 con un'app dimostrativa: comparire qui non certifica la compatibilità con la cattura.*
 
 ## Download
 
-Scarica i pacchetti v0.2.6 da [GitHub Releases](https://github.com/flavio92fs/StreamPrivacy/releases):
+Scarica i pacchetti v0.2.7 da [GitHub Releases](https://github.com/flavio92fs/StreamPrivacy/releases):
 
 | Pacchetto | Utilizzo | Impostazioni |
 | --- | --- | --- |
-| [ZIP portable](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.6/StreamPrivacy-0.2.6-win-x64-portable.zip) | Estrai e avvia senza installazione | `Data/settings.xml` accanto all'eseguibile |
-| [Installer per utente](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.6/StreamPrivacy-0.2.6-win-x64-setup.exe) | Installazione e collegamenti | `%LOCALAPPDATA%\StreamPrivacy\settings.xml` |
+| [ZIP portable](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.7/StreamPrivacy-0.2.7-win-x64-portable.zip) | Estrai e avvia senza installazione | `Data/settings.xml` accanto all'eseguibile |
+| [Installer per utente](https://github.com/flavio92fs/StreamPrivacy/releases/download/v0.2.7/StreamPrivacy-0.2.7-win-x64-setup.exe) | Installazione e collegamenti | `%LOCALAPPDATA%\StreamPrivacy\settings.xml` |
 
 Entrambi i pacchetti funzionano offline. L'installer non richiede privilegi di amministratore e non scarica componenti né cerca aggiornamenti. Servono Windows x64 e .NET Framework 4.8; l'esclusione completa richiede Windows 10 versione 2004 o successiva. L'interfaccia del programma è disponibile **in italiano e in inglese**.
 
@@ -35,11 +35,17 @@ Gli eseguibili attuali **non sono firmati digitalmente**. La release include un 
 
 ## Scegli cosa proteggere
 
+Premi **Aggiungi app…** e scegli uno o più file `.exe`. Le app possono essere chiuse: le regole compaiono subito in **App memorizzate** e la protezione automatica viene attivata. Selezionare un file non lo avvia. Stream Privacy richiede l'esclusione quando rileva le finestre dell'app; dopo aver aggiunto i file non serve premere **Applica selezione**.
+
+Puoi anche selezionare le app già in esecuzione:
+
 1. Apri le app da escludere, poi avvia Stream Privacy.
 2. Spunta le loro righe in **App aperte**. Ogni riga rappresenta un eseguibile, comprese le finestre rilevate che gli appartengono.
 3. Premi **Applica selezione**. Le app spuntate vengono ricordate; togliendo la spunta a un'app aperta e applicando, rimuovi la regola e ripristini le modifiche di questa sessione.
 4. Lascia attiva **Protezione automatica** per applicare le regole salvate quando le app si riaprono o creano nuove finestre.
 5. Se vuoi, attiva **Avvia con Windows**: al prossimo accesso al tuo account il programma partirà vicino all'orologio.
+
+Scegli l'eseguibile a cui appartengono le finestre dell'app. Un launcher o un collegamento può avviare un eseguibile diverso: in quel caso usa la riga del processo in **App aperte**. Se non riesci a selezionare l'eseguibile di un'app Store, aprila e usa la sua riga rilevata. Aggiungere un eseguibile non supera i limiti relativi alle app x64 o alla compatibilità con la cattura.
 
 I nuovi profili mostrano **tutte le app rilevate** per impostazione predefinita. **Solo app di chat** è un filtro facoltativo che comprende WhatsApp, Telegram, Discord, Signal e altre chat riconosciute. Togli la spunta per vedere anche app sconosciute o di altro tipo. I profili esistenti conservano la precedente preferenza del filtro. Il riconoscimento non è un elenco di app collaudate e non certifica la compatibilità.
 
@@ -95,9 +101,10 @@ I file compilati si trovano in `src\bin`. Le verifiche di sviluppo usano finestr
 .\src\bin\StreamPrivacy.exe --capture-demo-test demo.txt
 .\src\bin\StreamPrivacy.exe --tray-restore-test tray.txt
 .\src\bin\StreamPrivacy.exe --forced-exit-test forced-exit.txt
+.\src\bin\StreamPrivacy.exe --manual-add-test manual-add.txt
 ```
 
-Coprono esclusione e ripristino nativi, regole salvate, selezione multipla, aggiornamento stabile, recupero dall'area icone e recupero dopo una terminazione forzata. Il rendering dell'interfaccia o un test dimostrativo superato non provano che Discord o OBS omettano ogni app: verifica il video effettivamente condiviso. Codice e icona originale sono distribuiti con [licenza MIT](LICENSE).
+Coprono esclusione e ripristino nativi, regole salvate, selezione multipla, aggiunta manuale delle app, aggiornamento stabile, recupero dall'area icone e recupero dopo una terminazione forzata. Il rendering dell'interfaccia o un test dimostrativo superato non provano che Discord o OBS omettano ogni app: verifica il video effettivamente condiviso. Codice e icona originale sono distribuiti con [licenza MIT](LICENSE).
 
 Per generare il portable ZIP e l'installer offline, scarica il compilatore portable dalla [distribuzione ufficiale NSIS](https://sourceforge.net/projects/nsis/files/NSIS%203/3.13/) ed esegui:
 
